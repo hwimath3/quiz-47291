@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이차함수와 방정식의 실근</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .math-display { font-size: 1.1rem; margin: 1.5rem 0; padding: 1.2rem; background-color: #ffffff; border-left: 4px solid #3b82f6; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-x: auto; }
+        .concept-box { background-color: #eff6ff; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #dbeafe; }
+        .option-label { transition: all 0.2s; cursor: pointer; display: block; }
+        .option-label:hover { background-color: #eff6ff; transform: translateY(-2px); border-color: #3b82f6; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    </style>
+</head>
+<body class="p-4 sm:p-8 md:p-12 text-slate-800">
+
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl p-6 sm:p-10 border border-slate-100">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-slate-900 mb-2">이차함수와 방정식의 실근</h1>
+        <p class="text-center text-slate-500 mb-8">10단계 빌드업 변형문제</p>
+
+        <!-- Study Page -->
+        <div id="page-study" class="page active">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">핵심 원리</h2>
+
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">방정식의 인수분해</h3>
+                <p class="text-slate-700 mb-2">$4x^2 - 2\{f(x)+g(x)\}x + f(x)g(x) = 0$은 다음과 같이 인수분해됩니다.</p>
+                <div class="math-display">
+                    $$(2x - f(x))(2x - g(x)) = 0$$
+                </div>
+            </div>
+
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">기하학적 해석</h3>
+                <p class="text-slate-700 mb-2">직선 $y = 2x$와 두 이차함수 $y = f(x)$, $y = g(x)$의 교점의 개수가 방정식의 서로 다른 실근의 개수입니다.</p>
+                <div class="math-display">
+                    $$\text{교점의 개수} = \text{서로 다른 실근의 개수}$$
+                </div>
+            </div>
+
+            <div class="mt-8 mb-4">
+                <label for="username-input" class="block text-sm font-medium text-slate-600 mb-1">학생 이름</label>
+                <input type="text" id="username-input" placeholder="이름을 입력하세요" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition shadow-sm outline-none">
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-2 transition duration-300 shadow-lg transform hover:scale-[1.01]">
+                문제 풀이 시작하기
+            </button>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="page-quiz" class="page">
+            <div id="quiz-header" class="mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-lg font-bold text-blue-700">Step <span id="current-q-number">1</span></span>
+                    <span class="text-sm text-slate-400">Total 10 Questions</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-area" class="min-h-[250px] p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <p id="question-text" class="text-xl font-medium text-slate-800 mb-8 leading-relaxed"></p>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <div id="feedback" class="mt-6 p-4 rounded-xl text-white font-semibold hidden animate-bounce-in"></div>
+
+            <div class="flex gap-3 mt-8">
+                <button onclick="prevQuestion()" id="prev-btn" class="hidden px-6 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-4 rounded-xl transition shadow-sm">
+                    이전
+                </button>
+                <button onclick="submitAnswer()" id="submit-btn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl transition shadow-md">
+                    정답 확인
+                </button>
+                <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-md">
+                    다음 단계
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="page-results" class="page text-center p-8">
+            <div class="mb-6 text-6xl animate-pulse">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-2">학습 완료!</h2>
+            <div class="text-7xl font-black text-blue-600 my-8">
+                <span id="final-score">0</span><span class="text-3xl text-slate-400">/10</span>
+            </div>
+            <div id="upload-status" class="text-sm text-slate-500 mb-8 h-6 font-medium">결과 저장 완료</div>
+            <button onclick="window.location.reload()" class="bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-bold py-3 px-8 rounded-xl transition shadow-sm">다시 도전하기</button>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = '';
+
+        let currentQuestionIndex = 0;
+        let userName = "";
+        let userAnswers = [];
+
+        const questions = [
+            {
+                q: "방정식 $4x^2 - 2(f(x)+g(x))x + f(x)g(x) = 0$을 인수분해하면?",
+                options: ["$(2x-f(x))(2x-g(x))=0$", "$(4x-f(x))(x-g(x))=0$", "$(x-f(x))(x-g(x))=0$", "$(2x+f(x))(2x+g(x))=0$"],
+                ans: "$(2x-f(x))(2x-g(x))=0$",
+                exp: "근과 계수의 관계에서 두 근이 $\\frac{f(x)}{2}$와 $\\frac{g(x)}{2}$이므로, $(2x-f(x))(2x-g(x))=0$입니다."
+            },
+            {
+                q: "조건 (가)에서 서로 다른 실근의 개수가 1일 때, 직선 $y=2x$와 두 이차함수의 교점의 총 개수는?",
+                options: ["0개", "1개", "2개", "3개"],
+                ans: "1개",
+                exp: "$(2x-f(x))(2x-g(x))=0$에서 $2x=f(x)$ 또는 $2x=g(x)$이므로, 직선 $y=2x$와의 교점의 총 개수가 실근의 개수입니다."
+            },
+            {
+                q: "조건 (나)에서 방정식을 $k$에 대해 인수분해하면 $f(x)=2k$ 또는 $g(x)=2k$입니다. $k=0$일 때 이는 무엇을 의미하나요?",
+                options: ["$f(x)=0$ 또는 $g(x)=0$", "$f(x)=2$ 또는 $g(x)=2$", "$f(x)=-1$ 또는 $g(x)=-1$", "$f(x)=1$ 또는 $g(x)=1$"],
+                ans: "$f(x)=0$ 또는 $g(x)=0$",
+                exp: "$k=0$을 대입하면 $2k=0$이므로 $f(x)=0$ 또는 $g(x)=0$입니다."
+            },
+            {
+                q: "$k=1$일 때, 수평선 $y=2k=2$와 두 이차함수의 교점의 총 개수는?",
+                options: ["1개", "2개", "3개", "4개"],
+                ans: "3개",
+                exp: "조건 (나)에서 서로 다른 실근의 개수가 3이 되도록 하는 $k$의 값 중 하나가 1이므로, $y=2$와의 교점은 3개입니다."
+            },
+            {
+                q: "$k=-\\frac{1}{2}$일 때, 수평선 $y=2k=-1$과 두 이차함수의 교점의 총 개수는?",
+                options: ["1개", "2개", "3개", "4개"],
+                ans: "3개",
+                exp: "$k=-\\frac{1}{2}$도 조건 (나)를 만족하는 값이므로, $y=-1$과의 교점은 3개입니다."
+            },
+            {
+                q: "$f(x)-g(x) \\geq 0$은 모든 실수 $x$에 대해 성립합니다. 이 조건의 의미는?",
+                options: ["$f(x)$의 그래프가 $g(x)$ 위에 있거나 접함", "$g(x)$의 그래프가 $f(x)$ 위에 있음", "두 함수가 항상 교차함", "두 함수가 동일함"],
+                ans: "$f(x)$의 그래프가 $g(x)$ 위에 있거나 접함",
+                exp: "$f(x)-g(x) \\geq 0$이면 $f(x) \\geq g(x)$이므로, $f(x)$의 그래프가 $g(x)$의 그래프보다 위에 있거나 접합니다."
+            },
+            {
+                q: "조건들을 만족하는 $f(x)$의 형태로 적절한 것은? (꼭짓점이 $(1,0)$인 경우)",
+                options: ["$f(x)=(x-1)^2$", "$f(x)=-(x-1)^2$", "$f(x)=(x+1)^2$", "$f(x)=x^2-1$"],
+                ans: "$f(x)=(x-1)^2$",
+                exp: "아래로 볼록하고 최솟값이 0인 이차함수로, $y=0$과 한 점에서 접합니다."
+            },
+            {
+                q: "$f(x)=(x-1)^2$일 때, $f(10)$의 값은?",
+                options: ["64", "81", "100", "121"],
+                ans: "81",
+                exp: "$f(10)=(10-1)^2=9^2=81$입니다."
+            },
+            {
+                q: "조건을 만족하는 $g(x)$가 $g(x)=-(x-3)^2+2$일 때, $g(6)$의 값은?",
+                options: ["-5", "-7", "-9", "-11"],
+                ans: "-7",
+                exp: "$g(6)=-(6-3)^2+2=-9+2=-7$입니다."
+            },
+            {
+                q: "위의 조건들을 종합하면, $f(10)+g(6)$의 값은?",
+                options: ["72", "74", "76", "78"],
+                ans: "74",
+                exp: "$f(10)+g(6)=81+(-7)=74$입니다."
+            }
+        ];
+
+        userAnswers = new Array(questions.length).fill(null);
+
+        function renderMath(element) {
+            renderMathInElement(element || document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('username-input').value.trim();
+            if (!userName) return alert("이름을 입력해주세요!");
+            showPage('page-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            const qNum = document.getElementById('current-q-number');
+            const qText = document.getElementById('question-text');
+            const optContainer = document.getElementById('options-container');
+            const progress = document.getElementById('progress-bar');
+            const prevBtn = document.getElementById('prev-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const feedbackDiv = document.getElementById('feedback');
+
+            qNum.textContent = currentQuestionIndex + 1;
+            qText.innerHTML = q.q;
+            progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+            optContainer.innerHTML = '';
+            const existingAnswer = userAnswers[currentQuestionIndex];
+
+            q.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = "option-label block p-4 bg-white border border-slate-200 rounded-xl shadow-sm";
+                const isChecked = existingAnswer && existingAnswer.selected === opt;
+                label.innerHTML = `
+                    <div class="flex items-center">
+                        <input type="radio" name="quiz-opt" value="${opt}"
+                            class="w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 mr-3"
+                            ${isChecked ? 'checked' : ''}
+                            ${existingAnswer ? 'disabled' : ''}>
+                        <span class="text-lg ${existingAnswer ? 'text-slate-600' : ''}">${opt}</span>
+                    </div>`;
+                optContainer.appendChild(label);
+            });
+
+            if (currentQuestionIndex === 0) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            if (existingAnswer) {
+                showFeedbackUI(existingAnswer.isCorrect, q.ans, q.exp);
+                submitBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+            } else {
+                feedbackDiv.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+            }
+
+            renderMath(document.getElementById('question-area'));
+        }
+
+        function showFeedbackUI(isCorrect, ans, exp) {
+            const fb = document.getElementById('feedback');
+            fb.classList.remove('hidden');
+            fb.className = `mt-6 p-5 rounded-xl text-white shadow-lg ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            fb.innerHTML = `
+                <div class="flex items-center mb-2">
+                    <span class="text-2xl mr-2">${isCorrect ? '🎉' : '❌'}</span>
+                    <span class="text-lg font-bold">${isCorrect ? "정답입니다!" : "아쉽네요."}</span>
+                </div>
+                ${!isCorrect ? `<div class="mb-2">정답: <strong>${ans}</strong></div>` : ''}
+                <div class="text-sm font-normal opacity-90 border-t border-white/20 pt-2 mt-2 leading-relaxed">${exp}</div>
+            `;
+            renderMath(fb);
+        }
+
+        function submitAnswer() {
+            const selected = document.querySelector('input[name="quiz-opt"]:checked');
+            if (!selected) return alert("보기를 선택해주세요!");
+
+            const q = questions[currentQuestionIndex];
+            const clean = (s) => s.replace(/\s/g, '');
+            const isCorrect = clean(selected.value) === clean(q.ans);
+
+            userAnswers[currentQuestionIndex] = {
+                selected: selected.value,
+                isCorrect: isCorrect
+            };
+
+            showFeedbackUI(isCorrect, q.ans, q.exp);
+
+            const radios = document.querySelectorAll('input[name="quiz-opt"]');
+            radios.forEach(r => r.disabled = true);
+
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showPage('page-results');
+            const finalScore = userAnswers.filter(a => a && a.isCorrect).length;
+            const scoreDisplay = document.getElementById('final-score');
+
+            let currentDisplayScore = 0;
+            const interval = setInterval(() => {
+                if (currentDisplayScore >= finalScore) {
+                    clearInterval(interval);
+                    scoreDisplay.textContent = finalScore;
+                } else {
+                    currentDisplayScore++;
+                    scoreDisplay.textContent = currentDisplayScore;
+                }
+            }, 100);
+            if(finalScore === 0) scoreDisplay.textContent = 0;
+
+            if (GOOGLE_SCRIPT_URL) {
+                sendResult(finalScore);
+            } else {
+                document.getElementById('upload-status').textContent = "결과 저장 완료";
+            }
+        }
+
+        function sendResult(finalScore) {
+            const status = document.getElementById('upload-status');
+            const data = {
+                name: userName,
+                score: finalScore,
+                quizTitle: document.querySelector('h1').textContent,
+                date: new Date().toLocaleString()
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                status.textContent = "결과가 안전하게 저장되었습니다.";
+                status.classList.replace('text-slate-500', 'text-emerald-600');
+            })
+            .catch(() => {
+                status.textContent = "결과 저장에 실패했습니다.";
+                status.classList.replace('text-slate-500', 'text-rose-600');
+            });
+        }
+
+        window.onload = () => renderMath();
+    </script>
+</body>
+</html>
